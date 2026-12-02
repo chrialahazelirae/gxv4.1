@@ -160,10 +160,8 @@ if ($gx_ready) {
     $gx_nonce = (string)$_SESSION[GX_S . '_n'];
 }
 
-$gx_post_ok = true;
 if ($gx_ready && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['_n']) || !is_string($_POST['_n']) || $gx_nonce === '' || !gx_heq($gx_nonce, $_POST['_n'])) {
-        $gx_post_ok = false;
         $_POST = array();
         $_FILES = array();
     }
@@ -280,7 +278,7 @@ if (isset($_POST['rm_ok']) && is_string($_POST['rm_ok']) && $_POST['rm_ok'] !== 
             $gx_note = @unlink($xp) ? 'Deleted.' : 'Failed.';
         } elseif (@is_dir($xp)) {
             $gx_note = gx_rd($xp) ? 'Deleted.' : 'Failed.';
-        } else { $gx_note = 'Failed.'; }
+        }
         @clearstatcache();
     }
 }
@@ -293,7 +291,9 @@ if (isset($_POST['rn_old']) && is_string($_POST['rn_old'])) {
         $np = rtrim($cur, '/') . '/' . $rn;
         if ((@file_exists($op) || @is_link($op)) && !@file_exists($np)) {
             $gx_note = @rename($op, $np) ? 'Renamed.' : 'Failed.';
-        } else { $gx_note = 'Failed.'; }
+        } elseif (@file_exists($op) || @is_link($op)) {
+            $gx_note = 'Exists.';
+        }
         @clearstatcache();
     }
 }
